@@ -625,11 +625,63 @@ El Dr. Ruiz tiene una cita programada a las 10:00 con duración de 30 minutos y 
 
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
 
+* **PERSONAS**(<ins>dni</ins>, nombre, apellidos, telefono, email, direccion, fecha_alta)
+  * *Clave primaria:* `dni`
+  * *Claves alternativas:* `email` (`UNIQUE`)
+* **PROPIETARIOS**(<ins>dni</ins>)
+  * *Clave primaria y ajena:* `dni` → `PERSONAS(dni)`
+* **VETERINARIOS**(<ins>dni</ins>, numero_colegiado, especialidad, fecha_contratacion)
+  * *Clave primaria y ajena:* `dni` → `PERSONAS(dni)`
+  * *Claves alternativas:* `numero_colegiado` (`UNIQUE`)
+* **MASCOTAS**(<ins>id_mascota</ins>, nombre, especie, raza, sexo, color, fecha_nacimiento, microchip, esterilizada, estado, fecha_fallecimiento, *dni_propietario*)
+  * *Clave primaria:* `id_mascota`
+  * *Claves alternativas:* `microchip` (`UNIQUE`, admite `NULL`)
+  * *Clave ajena:* `dni_propietario` → `PROPIETARIOS(dni)`
+* **SALAS**(<ins>id_sala</ins>, nombre, tipo, estado)
+  * *Clave primaria:* `id_sala`
+  * *Claves alternativas:* `nombre` (`UNIQUE`)
+* **CITAS**(<ins>id_cita</ins>, fecha, hora_inicio, duracion, tipo, motivo, urgencia, estado, *id_mascota*, *dni_veterinario*, *id_sala*)
+  * *Clave primaria:* `id_cita`
+  * *Claves ajenas:* `id_mascota` → `MASCOTAS(id_mascota)`, `dni_veterinario` → `VETERINARIOS(dni)`, `id_sala` → `SALAS(id_sala)`
+* **CONSULTAS_CLINICAS**(<ins>id_consulta</ins>, peso, temperatura, sintomas, diagnostico, observaciones, *id_cita*)
+  * *Clave primaria:* `id_consulta`
+  * *Clave ajena y alternativa (relación 1:0..1):* `id_cita` → `CITAS(id_cita)` (`UNIQUE`)
+* **TRATAMIENTOS**(<ins>id_tratamiento</ins>, dosis, frecuencia, fecha_inicio, fecha_fin, *id_consulta*, *id_medicamento*)
+  * *Clave primaria:* `id_tratamiento`
+  * *Claves ajenas:* `id_consulta` → `CONSULTAS_CLINICAS(id_consulta)`, `id_medicamento` → `MEDICAMENTOS(id_medicamento)`
+* **VACUNAS**(<ins>id_vacuna</ins>, nombre)
+  * *Clave primaria:* `id_vacuna`
+  * *Claves alternativas:* `nombre` (`UNIQUE`)
+* **VACUNAS_ESPECIES**(<ins>*id_vacuna*, especie</ins>)
+  * *Clave primaria compuesta:* `(id_vacuna, especie)`
+  * *Clave ajena:* `id_vacuna` → `VACUNAS(id_vacuna)`
+* **VACUNACIONES**(<ins>id_vacunacion</ins>, fecha_aplicacion, codigo_lote, fecha_caducidad_lote, fecha_proxima_dosis, *id_mascota*, *id_vacuna*, *dni_veterinario*)
+  * *Clave primaria:* `id_vacunacion`
+  * *Claves ajenas:* `id_mascota` → `MASCOTAS(id_mascota)`, `id_vacuna` → `VACUNAS(id_vacuna)`, `dni_veterinario` → `VETERINARIOS(dni)`
+* **MEDICAMENTOS**(<ins>id_medicamento</ins>, codigo, nombre_comercial, principio_activo, requiere_receta, precio, stock_minimo)
+  * *Clave primaria:* `id_medicamento`
+  * *Claves alternativas:* `codigo` (`UNIQUE`)
+* **LOTES**(<ins>id_lote</ins>, codigo_lote, fecha_caducidad, unidades_disponibles, *id_medicamento*)
+  * *Clave primaria:* `id_lote`
+  * *Clave alternativa compuesta:* `(id_medicamento, codigo_lote)` (`UNIQUE`)
+  * *Clave ajena:* `id_medicamento` → `MEDICAMENTOS(id_medicamento)`
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- si se identificaron jerarquías en el MC.
+1. **Transformación de la jerarquía (`Persona` → `Propietario`, `Veterinario`):**
+   Se ha elegido la estrategia de **tres tablas** (`personas`, `propietarios` y `veterinarios` vinculadas por `dni` como PK y FK). Dado que en el modelo conceptual la generalización es `{incompleta, solapada}`:
+   * Evita valores nulos en `numero_colegiado`, `especialidad` y `fecha_contratacion` para aquellas personas que únicamente son propietarias.
+   * Permite representar de forma natural que un veterinario de la clínica sea simultáneamente propietario de una mascota atendida en el centro (solapamiento) o que exista una persona registrada sin ninguno de los dos roles activos (incompleta), sin duplicar los atributos heredados de `Persona` (`dni`, `nombre`, `apellidos`, `telefono`, `email`, `direccion`, `fecha_alta`).
+2. **Atributos multivaluados (`especiesIndicadas [1..*]` en `Vacuna`):**
+   Se descompone en la tabla `vacunas_especies(id_vacuna, especie)` para cumplir la Primera Forma Normal (**1FN**) y permitir validar la regla `RN06` en el disparador `trg_vacunaciones_before_insert`.
+3. **Tipos enumerados del modelo conceptual:**
+   Se mapean directamente mediante el tipo `ENUM` de MariaDB respetando los valores exactos definidos en el diagrama de clases:
+   * `Sexo`: `('MACHO', 'HEMBRA')`
+   * `EstadoMascota`: `('VIVA', 'FALLECIDA')`
+   * `TipoSala`: `('CONSULTA', 'QUIROFANO', 'ZONA_PRUEBAS')`
+   * `EstadoSala`: `('OPERATIVA', 'FUERA_DE_SERVICIO')`
+   * `TipoCita`: `('CONSULTA', 'VACUNACION', 'CIRUGIA', 'OTRO')`
+   * `EstadoCita`: `('PROGRAMADA', 'CANCELADA', 'NO_PRESENTADA', 'ATENDIDA')`
 
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
