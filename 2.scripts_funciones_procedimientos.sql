@@ -1,8 +1,6 @@
 DROP FUNCTION IF EXISTS fn_edad_mascota //
 CREATE FUNCTION fn_edad_mascota(p_id_mascota INT)
 RETURNS INT
-DETERMINISTIC
-READS SQL DATA
 BEGIN
     DECLARE v_fecha_nac DATE;
     DECLARE v_fecha_ref DATE;
@@ -22,8 +20,6 @@ END //
 DROP FUNCTION IF EXISTS fn_stock_disponible_medicamento //
 CREATE FUNCTION fn_stock_disponible_medicamento(p_id_medicamento INT)
 RETURNS INT
-DETERMINISTIC
-READS SQL DATA
 BEGIN
     DECLARE v_total INT DEFAULT 0;
 
@@ -39,8 +35,6 @@ END //
 DROP FUNCTION IF EXISTS fn_citas_veterinario_fecha //
 CREATE FUNCTION fn_citas_veterinario_fecha(p_dni_veterinario VARCHAR(15), p_fecha DATE)
 RETURNS INT
-DETERMINISTIC
-READS SQL DATA
 BEGIN
     DECLARE v_total INT DEFAULT 0;
 
@@ -57,8 +51,6 @@ END //
 DROP FUNCTION IF EXISTS fn_total_mascotas_propietario //
 CREATE FUNCTION fn_total_mascotas_propietario(p_dni_propietario VARCHAR(15))
 RETURNS INT
-DETERMINISTIC
-READS SQL DATA
 BEGIN
     DECLARE v_total INT DEFAULT 0;
 
@@ -74,8 +66,6 @@ END //
 DROP FUNCTION IF EXISTS fn_coste_tratamientos_consulta //
 CREATE FUNCTION fn_coste_tratamientos_consulta(p_id_consulta INT)
 RETURNS FLOAT
-DETERMINISTIC
-READS SQL DATA
 BEGIN
     DECLARE v_coste FLOAT DEFAULT 0;
 
@@ -91,8 +81,6 @@ END //
 DROP FUNCTION IF EXISTS fn_vacunas_proximas_mascota //
 CREATE FUNCTION fn_vacunas_proximas_mascota(p_id_mascota INT)
 RETURNS INT
-DETERMINISTIC
-READS SQL DATA
 BEGIN
     DECLARE v_pendientes INT DEFAULT 0;
 
