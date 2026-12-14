@@ -1,3 +1,4 @@
+DELIMITER //
 CREATE OR REPLACE VIEW vw_agenda_citas AS
 SELECT
     c.id_cita,
