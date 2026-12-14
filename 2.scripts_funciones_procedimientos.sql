@@ -1,3 +1,4 @@
+DELIMITER //
 DROP FUNCTION IF EXISTS fn_edad_mascota //
 CREATE FUNCTION fn_edad_mascota(p_id_mascota INT)
 RETURNS INT
