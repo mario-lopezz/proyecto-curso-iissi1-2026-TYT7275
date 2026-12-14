@@ -24,7 +24,7 @@ CREATE TABLE personas (
     CONSTRAINT uq_personas_email UNIQUE (email),
     CONSTRAINT ck_personas_dni CHECK (CHAR_LENGTH(TRIM(dni)) >= 8),
     CONSTRAINT ck_personas_email CHECK (email LIKE '%_@_%._%')
-)
+);
 
 CREATE TABLE propietarios (
     dni VARCHAR(15) NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE propietarios (
         REFERENCES personas (dni)
         ON UPDATE CASCADE
         ON DELETE CASCADE
-)
+);
 
 CREATE TABLE veterinarios (
     dni VARCHAR(15) NOT NULL,
@@ -46,7 +46,8 @@ CREATE TABLE veterinarios (
         REFERENCES personas (dni)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
-) 
+);
+
 CREATE TABLE mascotas (
     id_mascota INT AUTO_INCREMENT,
     nombre VARCHAR(60) NOT NULL,
@@ -70,7 +71,8 @@ CREATE TABLE mascotas (
         (estado = 'VIVA' AND fecha_fallecimiento IS NULL)
         OR (estado = 'FALLECIDA' AND fecha_fallecimiento IS NOT NULL AND fecha_fallecimiento >= fecha_nacimiento)
     )
-)
+);
+
 CREATE TABLE salas (
     id_sala INT AUTO_INCREMENT,
     nombre VARCHAR(50) NOT NULL,
@@ -78,7 +80,8 @@ CREATE TABLE salas (
     estado ENUM('OPERATIVA', 'FUERA_DE_SERVICIO') NOT NULL DEFAULT 'OPERATIVA',
     CONSTRAINT pk_salas PRIMARY KEY (id_sala),
     CONSTRAINT uq_salas_nombre UNIQUE (nombre)
-) 
+) ;
+
 CREATE TABLE citas (
     id_cita INT AUTO_INCREMENT,
     fecha DATE NOT NULL,
@@ -115,7 +118,7 @@ CREATE TABLE citas (
             OR (tipo = 'OTRO' AND duracion BETWEEN 15 AND 120)
         )
     )
-)
+);
 
 CREATE TABLE consultas_clinicas (
     id_consulta INT AUTO_INCREMENT,
@@ -133,7 +136,7 @@ CREATE TABLE consultas_clinicas (
         ON DELETE CASCADE,
     CONSTRAINT ck_consultas_peso CHECK (peso > 0 AND peso <= 200.0),
     CONSTRAINT ck_consultas_temperatura CHECK (temperatura >= 34.0 AND temperatura <= 43.0)
-)
+);
 
 CREATE TABLE medicamentos (
     id_medicamento INT AUTO_INCREMENT,
@@ -147,7 +150,7 @@ CREATE TABLE medicamentos (
     CONSTRAINT uq_medicamentos_codigo UNIQUE (codigo),
     CONSTRAINT ck_medicamentos_precio CHECK (precio >= 0),
     CONSTRAINT ck_medicamentos_stock_minimo CHECK (stock_minimo >= 0)
-)
+);
 
 CREATE TABLE lotes (
     id_lote INT AUTO_INCREMENT,
@@ -162,7 +165,7 @@ CREATE TABLE lotes (
         ON UPDATE CASCADE
         ON DELETE CASCADE,
     CONSTRAINT ck_lotes_unidades CHECK (unidades_disponibles >= 0)
-)
+);
 
 CREATE TABLE tratamientos (
     id_tratamiento INT AUTO_INCREMENT,
@@ -182,14 +185,14 @@ CREATE TABLE tratamientos (
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
     CONSTRAINT ck_tratamientos_fechas CHECK (fecha_fin >= fecha_inicio)
-) 
+); 
   
 CREATE TABLE vacunas (
     id_vacuna INT AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL,
     CONSTRAINT pk_vacunas PRIMARY KEY (id_vacuna),
     CONSTRAINT uq_vacunas_nombre UNIQUE (nombre)
-)
+);
 
 CREATE TABLE vacunas_especies (
     id_vacuna INT NOT NULL,
@@ -199,7 +202,8 @@ CREATE TABLE vacunas_especies (
         REFERENCES vacunas (id_vacuna)
         ON UPDATE CASCADE
         ON DELETE CASCADE
-) 
+);
+
 CREATE TABLE vacunaciones (
     id_vacunacion INT AUTO_INCREMENT,
     fecha_aplicacion DATE NOT NULL,
@@ -224,4 +228,4 @@ CREATE TABLE vacunaciones (
         ON DELETE RESTRICT,
     CONSTRAINT ck_vacunaciones_lote_no_caducado CHECK (fecha_caducidad_lote >= fecha_aplicacion),
     CONSTRAINT ck_vacunaciones_proxima CHECK (fecha_proxima_dosis > fecha_aplicacion)
-)
+);
