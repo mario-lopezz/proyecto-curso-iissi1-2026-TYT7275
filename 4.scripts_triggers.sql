@@ -1,3 +1,4 @@
+DELIMITER //
 DROP TRIGGER IF EXISTS trg_citas_before_insert //
 CREATE TRIGGER trg_citas_before_insert
 BEFORE INSERT ON citas
